@@ -24,6 +24,7 @@ final nearbyDevicesProvider = ReduxProvider<NearbyDevicesService, NearbyDevicesS
 });
 
 class NearbyDevicesService extends ReduxNotifier<NearbyDevicesState> {
+  bool traditionalAllowed = true;
   final IsolateController _isolateController;
   final FavoritesService _favoriteService;
   final DiscoveryLogger _discoveryLogger;
@@ -59,6 +60,7 @@ class StartDiscoveryListener extends AsyncReduxAction<NearbyDevicesService, Near
   Future<NearbyDevicesState> reduce() async {
     final stream = external(notifier._isolateController).dispatchTakeResult(IsolateDiscoveryListenAction());
     await for (final event in stream) {
+      if (!notifier.traditionalAllowed) continue;
       switch (event) {
         case DiscoveryDeviceEvent(:final device):
           await dispatchAsync(RegisterDeviceAction(device));
@@ -154,6 +156,7 @@ class UnregisterSignalingDeviceAction extends ReduxAction<NearbyDevicesService, 
 class StartMulticastScan extends ReduxAction<NearbyDevicesService, NearbyDevicesState> {
   @override
   NearbyDevicesState reduce() {
+    if (!notifier.traditionalAllowed) return state;
     external(notifier._isolateController).dispatch(IsolateDiscoveryAnnouncementAction());
     return state;
   }
@@ -174,6 +177,7 @@ class StartLegacyScan extends AsyncReduxAction<NearbyDevicesService, NearbyDevic
 
   @override
   Future<NearbyDevicesState> reduce() async {
+    if (!notifier.traditionalAllowed) return state;
     if (state.runningIps.contains(localIp)) {
       // already running for the same localIp
       await Future.microtask(() {});
@@ -221,6 +225,7 @@ class StartStagedScan extends AsyncReduxAction<NearbyDevicesService, NearbyDevic
 
   @override
   Future<NearbyDevicesState> reduce() async {
+    if (!notifier.traditionalAllowed) return state;
     dispatch(_SetRunningFavoriteScanAction(true));
 
     // The found devices arrive on the [StartDiscoveryListener] stream;

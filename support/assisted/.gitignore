@@ -1,0 +1,6 @@
+/pair.txt
+/room
+/vendor/
+__pycache__/
+*.deb
+*.tar.gz

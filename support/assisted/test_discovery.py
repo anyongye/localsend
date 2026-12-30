@@ -50,6 +50,20 @@ class DiscoveryTest(unittest.IsolatedAsyncioTestCase):
             await b.close()
             self.assertIsNone(json.loads(await a.recv()))
 
+    async def test_limit_and_legacy_compatibility(self):
+        from contextlib import AsyncExitStack
+        async with AsyncExitStack() as group:
+            for index in range(10):
+                ws = await group.enter_async_context(self.client())
+                await ws.send(record("0123456789"[index], f"10.0.0.{index + 1}"))
+                packet = json.loads(await ws.recv())
+                self.assertTrue(packet is None or isinstance(packet, dict))
+            async with self.client() as extra:
+                await extra.send(record("F", "172.17.1.2"))
+                with self.assertRaises(ConnectionClosed):
+                    await extra.recv()
+                self.assertEqual(extra.close_code, 4003)
+
     async def test_invalid(self):
         with self.assertRaises(InvalidStatusCode) as caught:
             async with self.client("b" * 64):

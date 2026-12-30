@@ -77,6 +77,7 @@ const _portKey = 'ls_port';
 const _networkWhitelistKey = 'ls_network_whitelist';
 const _networkBlacklistKey = 'ls_network_blacklist';
 const _timeoutKey = 'ls_timeout';
+const _extraScanRangeKey = 'ls_extra_scan_range';
 const _multicastGroupKey = 'ls_multicast_group';
 const _destinationKey = 'ls_destination';
 const _saveToGallery = 'ls_save_to_gallery';
@@ -378,6 +379,38 @@ class PersistenceService {
 
   Future<void> setDiscoveryTimeout(int timeout) async {
     await _prefs.setInt(_timeoutKey, timeout);
+  }
+
+  String? get discoveryOptions => _prefs.getString('ls_assisted_options');
+
+  Future<void> setDiscoveryOptions(String value) async {
+    await _prefs.setString('ls_assisted_options', value);
+  }
+
+  String? get privatePair => _prefs.getString('ls_private_pair');
+  String? get lastPeer => _prefs.getString('ls_last_peer');
+
+  Future<void> setPrivatePair(String? value) async {
+    await _prefs.remove('ls_last_peer');
+    if (value == null) {
+      await _prefs.remove('ls_private_pair');
+    } else {
+      await _prefs.setString('ls_private_pair', value);
+    }
+  }
+
+  Future<void> savePeer(String signedRecord) async {
+    await _prefs.setString('ls_last_peer', signedRecord);
+  }
+
+  String? getExtraScanRange() => _prefs.getString(_extraScanRangeKey);
+
+  Future<void> setExtraScanRange(String? range) async {
+    if (range == null) {
+      await _prefs.remove(_extraScanRangeKey);
+    } else {
+      await _prefs.setString(_extraScanRangeKey, range);
+    }
   }
 
   bool getShareViaLinkAutoAccept() {

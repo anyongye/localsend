@@ -27,6 +27,7 @@ class DiscoveryService {
   RsDiscovery? _discovery;
   Completer<void> _retryCompleter = Completer();
   bool _listening = false;
+  Completer<void>? _paused;
 
   /// Whether the current discovery was stopped by [restartListener], as
   /// opposed to stopping itself because the multicast sockets failed.
@@ -62,6 +63,10 @@ class DiscoveryService {
     });
 
     while (true) {
+      if (_paused != null) {
+        await _paused!.future;
+        continue;
+      }
       final syncState = _ref.read(syncProvider);
 
       final RsDiscovery discovery;
@@ -99,6 +104,10 @@ class DiscoveryService {
         await discovery.setAnswerAnnouncements(answer: false);
       }
 
+      if (_paused != null) {
+        await discovery.stop();
+        continue;
+      }
       _discovery = discovery;
 
       // Tell everyone in the network that I am online.
@@ -127,7 +136,13 @@ class DiscoveryService {
   }
 
   /// Restarts the discovery, e.g. after the port or the network settings changed.
-  void restartListener() {
+  void restartListener({bool? paused}) {
+    if (paused == true) {
+      _paused ??= Completer<void>();
+    } else if (paused == false) {
+      _paused?.complete();
+      _paused = null;
+    }
     final discovery = _discovery;
     if (discovery != null) {
       // Ends the listen stream, which makes [startListener] rebind.

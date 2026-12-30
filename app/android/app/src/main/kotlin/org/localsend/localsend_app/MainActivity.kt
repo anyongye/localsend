@@ -14,6 +14,7 @@ import android.os.Environment
 import android.provider.DocumentsContract
 import android.provider.Settings
 import android.webkit.MimeTypeMap
+import com.journeyapps.barcodescanner.ScanOptions
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
@@ -30,6 +31,7 @@ private const val REQUEST_CODE_PICK_DIRECTORY = 1
 private const val REQUEST_CODE_PICK_DIRECTORY_PATH = 2
 private const val REQUEST_CODE_PICK_FILE = 3
 private const val REQUEST_CODE_LOCAL_NETWORK = 4
+private const val REQUEST_PAIRING_QR = 5317
 
 // Not available as a constant in compileSdk 36.
 private const val PERMISSION_ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
@@ -83,6 +85,17 @@ class MainActivity : FlutterActivity() {
             CHANNEL
         ).setMethodCallHandler { call, result ->
             when (call.method) {
+                "scanPairingQr" -> {
+                    if (pendingResult != null) {
+                        result.error("BUSY", "Another picker is open", null)
+                        return@setMethodCallHandler
+                    }
+                    val options = ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+                        .setBeepEnabled(false).setBarcodeImageEnabled(false)
+                        .setPrompt("LocalSend · Scan pairing QR / 扫描配对二维码")
+                    pendingResult = result
+                    startActivityForResult(options.createScanIntent(this), REQUEST_PAIRING_QR)
+                }
                 "pickDirectory" -> {
                     pendingResult = result
                     openDirectoryPicker(onlyPath = false)
@@ -349,6 +362,11 @@ class MainActivity : FlutterActivity() {
     @Override
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_PAIRING_QR) {
+            pendingResult?.success(if (resultCode == Activity.RESULT_OK) data?.getStringExtra("SCAN_RESULT") else null)
+            pendingResult = null
+            return
+        }
         if (resultCode == Activity.RESULT_CANCELED) {
             pendingResult?.error("CANCELED", "Canceled", null)
             pendingResult = null

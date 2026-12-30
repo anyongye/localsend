@@ -42,12 +42,23 @@ android {
 
     defaultConfig {
         applicationId "org.localsend.localsend_app"
+        if (project.hasProperty('assisted')) {
+            applicationIdSuffix ".reswifi"
+        }
         // You can update the following values to match your application needs.
         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-build-configuration.
         minSdkVersion flutter.minSdkVersion
         targetSdkVersion 37
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
+    }
+
+    if (project.hasProperty('assisted')) {
+        // Flutter plugins also ship 32-bit and emulator-only libraries.
+        // Do not advertise those ABIs when the transfer engine is ARM64.
+        packaging {
+            jniLibs.excludes += ['lib/armeabi-v7a/**', 'lib/x86_64/**', 'lib/x86/**']
+        }
     }
 
     signingConfigs {
@@ -85,6 +96,10 @@ android {
 
 flutter {
     source '../..'
+}
+
+dependencies {
+    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
 }
 
 // To comply with F-Droid version code schema

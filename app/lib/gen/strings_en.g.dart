@@ -223,6 +223,7 @@ class Translations$sendTab$en {
   final Translations _root; // ignore: unused_field
 
   // Translations
+  late final Translations$sendTab$pair$en pair = Translations$sendTab$pair$en.internal(_root);
 
   /// en: 'Send'
   String get title => 'Send';
@@ -984,6 +985,138 @@ class Translations$receiveTab$quickSave$en {
   String get on => _root.general.on;
 }
 
+// Path: sendTab.pair
+class Translations$sendTab$pair$en {
+  Translations$sendTab$pair$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Server-assisted discovery'
+  String get title => 'Server-assisted discovery';
+
+  /// en: 'Set up pairing'
+  String get unpaired => 'Set up pairing';
+
+  /// en: 'Waiting for a supported local IPv4 address'
+  String get network => 'Waiting for a supported local IPv4 address';
+
+  /// en: 'Start the LocalSend server and enable HTTPS.'
+  String get https => 'Start the LocalSend server and enable HTTPS.';
+
+  /// en: 'Connecting to the directory…'
+  String get connecting => 'Connecting to the directory…';
+
+  /// en: 'Open LocalSend on your paired device.'
+  String get waiting => 'Open LocalSend on your paired device.';
+
+  /// en: 'Checking the direct connection…'
+  String get checking => 'Checking the direct connection…';
+
+  /// en: 'Connected directly. Files stay on the local network.'
+  String get ready => 'Connected directly. Files stay on the local network.';
+
+  /// en: 'Peer found. Check local network permissions and the firewall.'
+  String get blocked => 'Peer found. Check local network permissions and the firewall.';
+
+  /// en: 'Directory unavailable. Retrying automatically.'
+  String get offline => 'Directory unavailable. Retrying automatically.';
+
+  /// en: 'Directory offline. Using the last verified address.'
+  String get cached => 'Directory offline. Using the last verified address.';
+
+  /// en: 'Verification failed. Check the pairing code and system time.'
+  String get invalid => 'Verification failed. Check the pairing code and system time.';
+
+  /// en: 'Scan pairing QR'
+  String get scan => 'Scan pairing QR';
+
+  /// en: 'Pairing code'
+  String get code => 'Pairing code';
+
+  /// en: 'Scan with the other device. Keep this QR code private.'
+  String get hint => 'Scan with the other device. Keep this QR code private.';
+
+  /// en: 'Forget this pairing'
+  String get forget => 'Forget this pairing';
+
+  /// en: 'Pair'
+  String get join => 'Pair';
+
+  /// en: 'Invalid code. Scan again or paste your saved code.'
+  String get bad => 'Invalid code. Scan again or paste your saved code.';
+
+  /// en: 'Camera unavailable. Enter the pairing code instead.'
+  String get failed => 'Camera unavailable. Enter the pairing code instead.';
+
+  /// en: 'Use standard discovery'
+  String get disabled => 'Use standard discovery';
+
+  /// en: 'Outside selected networks · standard discovery'
+  String get outside => 'Outside selected networks · standard discovery';
+
+  /// en: 'Set a server or scan a pairing QR'
+  String get configure => 'Set a server or scan a pairing QR';
+
+  /// en: 'Find paired devices through your server. Files transfer directly.'
+  String get summary => 'Find paired devices through your server. Files transfer directly.';
+
+  /// en: 'Discovery server'
+  String get server => 'Discovery server';
+
+  /// en: 'Group name'
+  String get group => 'Group name';
+
+  /// en: 'Disable traditional discovery'
+  String get exclusive => 'Disable traditional discovery';
+
+  /// en: 'No multicast, automatic favorite checks or network scans on matching networks, even if the server is offline.'
+  String get exclusiveHint => 'No multicast, automatic favorite checks or network scans on matching networks, even if the server is offline.';
+
+  /// en: 'Network rules'
+  String get networks => 'Network rules';
+
+  /// en: 'One IPv4, CIDR, wildcard, range or ssid:Home per line. Leave blank for all networks.'
+  String get rulesHint => 'One IPv4, CIDR, wildcard, range or ssid:Home per line. Leave blank for all networks.';
+
+  /// en: 'Add current /24'
+  String get current => 'Add current /24';
+
+  /// en: 'Check the HTTPS origin, network rules and pairing code.'
+  String get error => 'Check the HTTPS origin, network rules and pairing code.';
+
+  /// en: 'Test connection'
+  String get test => 'Test connection';
+
+  /// en: 'Could not reach the health endpoint.'
+  String get failedTest => 'Could not reach the health endpoint.';
+
+  /// en: 'Mixed discovery'
+  String get mixed => 'Mixed discovery';
+
+  /// en: 'Assisted only'
+  String get only => 'Assisted only';
+
+  /// en: 'Show pairing QR'
+  String get qr => 'Show pairing QR';
+
+  /// en: 'Hidden on this device'
+  String get ignored => 'Hidden on this device';
+
+  /// en: 'Saved · leave blank to keep'
+  String get existing => 'Saved · leave blank to keep';
+
+  /// en: 'Hide this peer'
+  String get hide => 'Hide this peer';
+
+  /// en: 'Enter the HTTPS server and code or scan a trusted device. Review the server before saving.'
+  String get help => 'Enter the HTTPS server and code or scan a trusted device. Review the server before saving.';
+
+  /// en: 'Choose a network or wait for Wi-Fi.'
+  String get missing => 'Choose a network or wait for Wi-Fi.';
+}
+
 // Path: sendTab.selection
 class Translations$sendTab$selection$en {
   Translations$sendTab$selection$en.internal(this._root);
@@ -1175,6 +1308,21 @@ class Translations$settingsTab$network$en {
   final Translations _root; // ignore: unused_field
 
   // Translations
+
+  /// en: 'Extra scan range'
+  String get extraScanRange => 'Extra scan range';
+
+  /// en: 'First two IP octets'
+  String get extraScanPrefix => 'First two IP octets';
+
+  /// en: 'Third octet start'
+  String get extraScanFirst => 'Third octet start';
+
+  /// en: 'Third octet end'
+  String get extraScanLast => 'Third octet end';
+
+  /// en: 'Enter an IPv4 prefix and up to 16 consecutive third-octet values.'
+  String get extraScanHelp => 'Enter an IPv4 prefix and up to 16 consecutive third-octet values.';
 
   /// en: 'Network'
   String get title => 'Network';

@@ -10,6 +10,7 @@ import 'package:localsend_app/pages/troubleshoot_page.dart';
 import 'package:localsend_app/provider/animation_provider.dart';
 import 'package:localsend_app/provider/file_transfer_provider.dart';
 import 'package:localsend_app/provider/network/nearby_devices_provider.dart';
+import 'package:localsend_app/provider/network/private_discovery.dart';
 import 'package:localsend_app/provider/network/scan_facade.dart';
 import 'package:localsend_app/provider/network/send_provider.dart';
 import 'package:localsend_app/provider/selection/selected_sending_files_provider.dart';
@@ -25,6 +26,7 @@ import 'package:localsend_app/widget/file_thumbnail.dart';
 import 'package:localsend_app/widget/list_tile/device_list_tile.dart';
 import 'package:localsend_app/widget/list_tile/device_placeholder_list_tile.dart';
 import 'package:localsend_app/widget/opacity_slideshow.dart';
+import 'package:localsend_app/widget/private_pair_tile.dart';
 import 'package:localsend_app/widget/responsive_builder.dart';
 import 'package:localsend_app/widget/responsive_list_view.dart';
 import 'package:localsend_app/widget/responsive_wrap_view.dart';
@@ -200,7 +202,8 @@ class SendTab extends StatelessWidget {
                 ),
               ],
             ),
-            if (vm.nearbyDevices.isEmpty)
+            if (ref.watch(discoveryOptionsProvider).enabled) const PrivatePairTile(),
+            if (vm.nearbyDevices.isEmpty && ref.watch(discoveryOptionsProvider).allowTraditional(vm.localIps))
               const Padding(
                 padding: EdgeInsets.only(bottom: 10, left: _horizontalPadding, right: _horizontalPadding),
                 child: Opacity(
@@ -332,7 +335,8 @@ class _ScanButton extends StatelessWidget {
     final spinning = (scanningFavorites || scanningIps.isNotEmpty) && animations;
     final iconColor = !animations && scanningIps.isNotEmpty ? Theme.of(context).colorScheme.warning : null;
 
-    if (ips.length <= StartSmartScan.maxInterfaces) {
+    final options = context.ref.watch(discoveryOptionsProvider);
+    if (ips.length <= StartSmartScan.maxInterfaces || !options.allowTraditional(ips)) {
       return Tooltip(
         message: t.sendTab.scan,
         child: RotatingWidget(
@@ -342,7 +346,9 @@ class _ScanButton extends StatelessWidget {
           child: CustomIconButton(
             onPressed: () async {
               context.redux(nearbyDevicesProvider).dispatch(ClearFoundDevicesAction());
+              final service = context.ref.notifier(privateDiscoveryProvider);
               await context.global.dispatchAsync(StartSmartScan());
+              if (options.enabled) await service.refresh(manual: true);
             },
             child: Icon(Icons.sync, color: iconColor),
           ),

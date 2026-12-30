@@ -10,6 +10,7 @@ import 'package:localsend_app/pages/web_share_page.dart';
 import 'package:localsend_app/provider/favorites_provider.dart';
 import 'package:localsend_app/provider/local_ip_provider.dart';
 import 'package:localsend_app/provider/network/nearby_devices_provider.dart';
+import 'package:localsend_app/provider/network/private_discovery.dart';
 import 'package:localsend_app/provider/network/scan_facade.dart';
 import 'package:localsend_app/provider/network/send_provider.dart';
 import 'package:localsend_app/provider/selection/selected_sending_files_provider.dart';
@@ -52,7 +53,13 @@ final sendTabVmProvider = ViewProvider((ref) {
   final sendMode = ref.watch(settingsProvider.select((s) => s.sendMode));
   final selectedFiles = ref.watch(selectedSendingFilesProvider);
   final localIps = ref.watch(localIpProvider).localIps;
-  final nearbyDevices = ref.watch(nearbyDevicesProvider).allDevices.values;
+  final options = ref.watch(discoveryOptionsProvider);
+  final traditional = ref.watch(nearbyDevicesProvider).allDevices;
+  final paired = ref.watch(privateDiscoveryProvider).peers;
+  final nearbyDevices = <String, Device>{
+    if (options.allowTraditional(localIps)) ...traditional,
+    if (options.applies(localIps)) for (final device in paired) device.fingerprint: device,
+  }.values;
   final favoriteDevices = ref.watch(favoritesProvider);
 
   return SendTabVm(
@@ -230,6 +237,8 @@ class SendTabInitAction extends AsyncGlobalAction {
     final devices = ref.read(nearbyDevicesProvider).devices;
     if (devices.isEmpty) {
       await dispatchAsync(StartSmartScan());
+    } else {
+      await dispatchAsync(StartExtraRangeScan());
     }
   }
 }

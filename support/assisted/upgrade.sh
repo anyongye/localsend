@@ -14,7 +14,7 @@ backup=$(mktemp ./previous.XXXXXX)
 cp -p discovery.py "$backup"
 mv "$candidate" discovery.py
 if systemctl restart ls-pair && sleep 2 && curl -fsS --max-time 4 http://127.0.0.1:8787/health; then
-    systemctl is-active ls-pair ls-pair-https match-calendar
+    systemctl is-active ls-pair ls-pair-https
     echo "Updated. Previous directory saved in $PWD/$backup"
 else
     cp -p "$backup" discovery.py

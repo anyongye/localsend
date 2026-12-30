@@ -28,6 +28,7 @@ import 'package:localsend_app/widget/dialogs/text_field_tv.dart';
 import 'package:localsend_app/widget/dialogs/text_field_with_actions.dart';
 import 'package:localsend_app/widget/labeled_checkbox.dart';
 import 'package:localsend_app/widget/local_send_logo.dart';
+import 'package:localsend_app/widget/private_pair_tile.dart';
 import 'package:localsend_app/widget/responsive_list_view.dart';
 import 'package:localsend_app/widget/tv_focus_ring.dart';
 import 'package:localsend_isolates/constants.dart';
@@ -317,6 +318,7 @@ class SettingsTab extends StatelessWidget {
             _SettingsSection(
               title: t.settingsTab.network.title,
               children: [
+                const DiscoveryControls(),
                 AnimatedCrossFade(
                   crossFadeState:
                       vm.serverState != null &&

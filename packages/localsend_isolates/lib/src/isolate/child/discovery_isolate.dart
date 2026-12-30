@@ -41,9 +41,12 @@ class DiscoveryListenTask implements DiscoveryTask {}
 class DiscoveryAnnouncementTask implements DiscoveryTask {}
 
 /// Restarts the discovery, e.g. after the port or the network settings changed.
-class DiscoveryRestartTask implements DiscoveryTask {}
+class DiscoveryRestartTask implements DiscoveryTask {
+  final bool? paused;
+  DiscoveryRestartTask({this.paused});
+}
 
-/// Scans the subnet of one network interface over HTTP.
+/// Scans a network interface's subnet or an explicit third-octet range over HTTP.
 /// Completes (without events) when the scan is finished; the found devices
 /// arrive on the [DiscoveryListenTask] stream.
 class DiscoverySubnetScanTask implements DiscoveryTask {
@@ -142,8 +145,8 @@ Future<void> setupDiscoveryIsolate(
         case DiscoveryAnnouncementTask():
           await ref.read(discoveryProvider).sendAnnouncement();
           break;
-        case DiscoveryRestartTask():
-          ref.read(discoveryProvider).restartListener();
+        case DiscoveryRestartTask(:final paused):
+          ref.read(discoveryProvider).restartListener(paused: paused);
           break;
         case DiscoverySubnetScanTask data:
           await ref

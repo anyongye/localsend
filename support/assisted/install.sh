@@ -20,5 +20,5 @@ install -m 644 ls-pair.service ls-pair-https.service /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable --now ls-pair.service ls-pair-https.service
 sleep 2
-systemctl is-active ls-pair ls-pair-https match-calendar
+systemctl is-active ls-pair ls-pair-https
 ss -ltn 'sport = :443 or sport = :8787'

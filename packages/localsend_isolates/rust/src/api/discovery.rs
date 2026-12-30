@@ -6,6 +6,7 @@ use localsend::discovery::{
 use localsend::model::discovery::{DeviceType, ProtocolType};
 use localsend::multicast::{DEFAULT_MULTICAST_GROUP_V6, MulticastDevice};
 use localsend::util::interface::InterfaceFilter;
+use std::net::Ipv4Addr;
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 use tokio::sync::{Mutex, mpsc, oneshot};
@@ -454,9 +455,8 @@ impl RsDiscovery {
         Ok(())
     }
 
-    /// Scans the `/24` subnet of the local interface address [interface_ip]
-    /// by sending every other host a register request, for networks that do
-    /// not carry multicast.
+    /// Sends register requests to a local interface's /24 or an explicit
+    /// third-octet interval (for example, `100.64.128-131`).
     ///
     /// The found devices are emitted on [RsDiscovery::listen] as they answer;
     /// this method returns once the whole scan has finished. At most one scan
@@ -468,6 +468,22 @@ impl RsDiscovery {
         port: u16,
         protocol: ProtocolType,
     ) -> anyhow::Result<()> {
+        if interface_ip.contains('-') {
+            let targets = extra_scan_addresses(&interface_ip)
+                .ok_or_else(|| anyhow::anyhow!("Invalid extra scan range: {interface_ip}"))?
+                .map(|ip| HttpChannel {
+                    host: ip.to_string(),
+                    port,
+                    protocol,
+                })
+                .collect();
+            self.instance
+                .handle
+                .discover_known_http_channels(targets)
+                .await?;
+            return Ok(());
+        }
+
         let interface_ip = interface_ip
             .parse()
             .map_err(|_| anyhow::anyhow!("Invalid interface address: {interface_ip}"))?;
@@ -556,6 +572,47 @@ impl RsDiscovery {
             .is_some_and(|running| Arc::ptr_eq(running, &self.instance))
         {
             *running_discovery = None;
+        }
+    }
+}
+
+fn extra_scan_addresses(range: &str) -> Option<impl Iterator<Item = Ipv4Addr>> {
+    // Bound a single batch consistently with the range editor.
+    const MAX_THIRD_OCTETS: u8 = 16;
+    let (start, last) = range.split_once('-')?;
+    let start = format!("{start}.0").parse::<Ipv4Addr>().ok()?;
+    let last = last.parse::<u8>().ok()?;
+    let [a, b, first, _] = start.octets();
+    if first > last || last - first >= MAX_THIRD_OCTETS {
+        return None;
+    }
+    Some(
+        (first..=last)
+            .flat_map(move |third| (0..=u8::MAX).map(move |host| Ipv4Addr::new(a, b, third, host))),
+    )
+}
+
+#[cfg(test)]
+mod extra_scan_tests {
+    use super::*;
+
+    #[test]
+    fn expands_inclusive_third_octets() {
+        let addresses: Vec<_> = extra_scan_addresses("100.64.128-131").unwrap().collect();
+        assert_eq!(addresses.len(), 1024);
+        assert_eq!(addresses[0], Ipv4Addr::new(100, 64, 128, 0));
+        assert_eq!(addresses[1023], Ipv4Addr::new(100, 64, 131, 255));
+    }
+
+    #[test]
+    fn rejects_invalid_or_oversized_ranges() {
+        for range in [
+            "100.64.131-128",
+            "100.64.128-144",
+            "100.256.128-131",
+            "100.64.255-256",
+        ] {
+            assert!(extra_scan_addresses(range).is_none());
         }
     }
 }

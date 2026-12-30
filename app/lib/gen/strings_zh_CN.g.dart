@@ -207,6 +207,8 @@ class Translations$sendTab$zh_CN extends Translations$sendTab$en {
 
   // Translations
   @override
+  late final Translations$sendTab$pair$zh_CN pair = Translations$sendTab$pair$zh_CN.internal(_root);
+  @override
   String get title => '发送';
   @override
   late final Translations$sendTab$selection$zh_CN selection = Translations$sendTab$selection$zh_CN.internal(_root);
@@ -872,6 +874,97 @@ class Translations$receiveTab$quickSave$zh_CN extends Translations$receiveTab$qu
   String get on => _root.general.on;
 }
 
+// Path: sendTab.pair
+class Translations$sendTab$pair$zh_CN extends Translations$sendTab$pair$en {
+  Translations$sendTab$pair$zh_CN.internal(TranslationsZhCn root) : this._root = root, super.internal(root);
+
+  final TranslationsZhCn _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get title => '服务器辅助发现';
+  @override
+  String get unpaired => '点此设置配对';
+  @override
+  String get network => '等待可用的局域网 IPv4 地址';
+  @override
+  String get https => '请启动 LocalSend 服务并启用 HTTPS。';
+  @override
+  String get connecting => '正在连接发现服务…';
+  @override
+  String get waiting => '已连接，等待另一台设备打开 LocalSend。';
+  @override
+  String get checking => '正在验证直连…';
+  @override
+  String get ready => '直连已验证，文件通过局域网传输。';
+  @override
+  String get blocked => '已发现设备，直连失败。请检查本地网络权限和防火墙。';
+  @override
+  String get offline => '发现服务暂时不可用，正在自动重试。';
+  @override
+  String get cached => '发现服务离线，使用上次验证的地址。';
+  @override
+  String get invalid => '验证失败，请检查配对码和系统时间。';
+  @override
+  String get scan => '扫描配对二维码';
+  @override
+  String get code => '配对码';
+  @override
+  String get hint => '请用另一台设备扫码。二维码相当于配对密钥，请勿外传。';
+  @override
+  String get forget => '清除本机配对';
+  @override
+  String get join => '配对';
+  @override
+  String get bad => '配对码无效，请重新扫码或粘贴备份的配对码。';
+  @override
+  String get failed => '无法使用相机，请输入配对码。';
+  @override
+  String get disabled => '使用传统发现';
+  @override
+  String get outside => '不在指定网络内，使用传统发现';
+  @override
+  String get configure => '请设置服务器或扫描配对二维码';
+  @override
+  String get summary => '通过自建服务器发现配对设备，文件仍然直传。';
+  @override
+  String get server => '发现服务器';
+  @override
+  String get group => '设备组名称';
+  @override
+  String get exclusive => '禁用传统网络发现';
+  @override
+  String get exclusiveHint => '在匹配的网络中关闭组播、自动探测收藏和网段扫描。服务器离线时也不扫描。';
+  @override
+  String get networks => '适用网络';
+  @override
+  String get rulesHint => '每行一条 IPv4、CIDR、通配符、地址范围或 ssid:网络名。留空表示所有网络。';
+  @override
+  String get current => '添加当前 /24 网络';
+  @override
+  String get error => '请检查 HTTPS 服务器地址、网络规则和配对码。';
+  @override
+  String get test => '测试连接';
+  @override
+  String get failedTest => '无法连接服务器健康检查接口。';
+  @override
+  String get mixed => '混合发现';
+  @override
+  String get only => '仅辅助发现';
+  @override
+  String get qr => '显示配对二维码';
+  @override
+  String get ignored => '已在本机隐藏';
+  @override
+  String get existing => '已保存，留空保留';
+  @override
+  String get hide => '隐藏此设备';
+  @override
+  String get help => '填写 HTTPS 地址及配对码，或扫描受信设备的二维码。保存前请核实服务器。';
+  @override
+  String get missing => '选择网络或等待 Wi-Fi 连接。';
+}
+
 // Path: sendTab.selection
 class Translations$sendTab$selection$zh_CN extends Translations$sendTab$selection$en {
   Translations$sendTab$selection$zh_CN.internal(TranslationsZhCn root) : this._root = root, super.internal(root);
@@ -1022,6 +1115,16 @@ class Translations$settingsTab$network$zh_CN extends Translations$settingsTab$ne
   final TranslationsZhCn _root; // ignore: unused_field
 
   // Translations
+  @override
+  String get extraScanRange => '额外扫描范围';
+  @override
+  String get extraScanPrefix => 'IP 地址前两段';
+  @override
+  String get extraScanFirst => '第三段起始值';
+  @override
+  String get extraScanLast => '第三段结束值';
+  @override
+  String get extraScanHelp => '请输入 IPv4 地址前两段，并选择最多 16 个连续的第三段值。';
   @override
   String get title => '网络';
   @override

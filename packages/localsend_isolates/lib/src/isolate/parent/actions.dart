@@ -41,8 +41,7 @@ class IsolateDiscoveryListenAction extends ReduxActionWithResult<IsolateControll
   }
 }
 
-/// Scans the subnet of one network interface over HTTP,
-/// for networks that do not carry multicast.
+/// Scans a network interface's subnet or an explicit third-octet range over HTTP.
 /// The returned stream completes (without events) when the scan is finished;
 /// the found devices arrive on the [IsolateDiscoveryListenAction] stream.
 class IsolateDiscoverySubnetScanAction extends ReduxActionWithResult<IsolateController, ParentIsolateState, Stream<void>> {
@@ -172,6 +171,9 @@ class IsolateDiscoveryAnnouncementAction extends ReduxAction<IsolateController, 
 
 /// Restarts the discovery, e.g. after the port or the network settings changed.
 class IsolateDiscoveryRestartAction extends ReduxAction<IsolateController, ParentIsolateState> {
+  final bool? paused;
+  IsolateDiscoveryRestartAction({this.paused});
+
   @override
   ParentIsolateState reduce() {
     final connection = state.discovery;
@@ -183,7 +185,7 @@ class IsolateDiscoveryRestartAction extends ReduxAction<IsolateController, Paren
       SendToIsolateData(
         syncState: null,
         data: IsolateTask(
-          data: DiscoveryRestartTask(),
+          data: DiscoveryRestartTask(paused: paused),
         ),
       ),
     );
