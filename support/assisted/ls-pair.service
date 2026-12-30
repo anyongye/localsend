@@ -1,0 +1,25 @@
+[Unit]
+Description=LocalSend private presence directory
+After=network.target
+
+[Service]
+DynamicUser=yes
+WorkingDirectory=/opt/localsend-discovery
+LoadCredential=room:/etc/localsend-discovery/room
+Environment=PYTHONPATH=/opt/localsend-discovery/python
+ExecStart=/usr/bin/python3 -B /opt/localsend-discovery/discovery.py
+Restart=on-failure
+RestartSec=5s
+MemoryMax=64M
+TasksMax=12
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target
