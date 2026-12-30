@@ -31,3 +31,9 @@
 ## 构建
 
 使用仓库固定的 Flutter 版本，执行 `flutter pub get` 和 `flutter test`。Windows 运行 `flutter build windows --release`，便携包放置内容为 {} 的 settings.json。Android 使用独立签名配置和 `ORG_GRADLE_PROJECT_assisted=true` 环境变量，再运行 `flutter build apk --target-platform android-arm64 --release`。检查 APK 的 lib/arm64-v8a 目录包含 librust_lib_localsend_app.so、libapp.so 和 libflutter.so。
+
+### Android 发布前检查
+
+1. 在 app 目录执行 `flutter pub get --enforce-lockfile`，确认正常退出。若 Windows 的插件链接步骤报错，处理后重新运行。直接运行 Gradle 可能遗漏 Flutter 的 Android 插件注册步骤。
+2. 在仓库根目录对最终签名包运行 `python support/assisted/verify_apk.py path/to/app-release.apk`。脚本检查 DEX 内的注册入口、SharedPreferences 通道及 ARM64 运行库。另用 Android SDK 的 apksigner 验证签名。
+3. 在真实设备上分别验证全新安装和保留设置的覆盖升级。打开应用、进入设置并重新启动，检查服务器开关、配对和保存的网络规则。

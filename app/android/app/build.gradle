@@ -49,7 +49,8 @@ android {
         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-build-configuration.
         minSdkVersion flutter.minSdkVersion
         targetSdkVersion 37
-        versionCode flutterVersionCode.toInteger()
+        // Keep the fork's Android hotfix installable over the original build 67.
+        versionCode = project.hasProperty('assisted') ? Math.max(68, flutterVersionCode.toInteger()) : flutterVersionCode.toInteger()
         versionName flutterVersionName
     }
 
@@ -96,6 +97,21 @@ android {
 
 flutter {
     source '../..'
+}
+
+// A direct Gradle build can succeed without Flutter's generated Java sources.
+// FlutterActivity looks up this entry point by reflection at runtime.
+def checkFlutterRegistration = tasks.register('checkFlutterRegistration') {
+    def registrant = file('src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java')
+    doLast {
+        if (!registrant.isFile() || !registrant.getText('UTF-8').contains('new io.flutter.plugins.sharedpreferences.SharedPreferencesPlugin()')) {
+            throw new GradleException('Flutter Android plugins are missing. Run flutter pub get successfully in app/ before building.')
+        }
+    }
+}
+
+tasks.named('preBuild').configure {
+    dependsOn(checkFlutterRegistration)
 }
 
 dependencies {
